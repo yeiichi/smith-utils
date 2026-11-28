@@ -12,6 +12,7 @@ from . import (
     make_unicode_char_name_records,
     normalize_kanji_variants,
     normalize_text,
+    parse_japanese_name,
     random_string,
     sample_positive_gaussian,
 )
@@ -68,6 +69,49 @@ def _make_parser() -> argparse.ArgumentParser:
     )
     kanji_parser.add_argument("text", nargs="?", help="text to normalize; reads stdin when omitted")
     kanji_parser.set_defaults(func=_normalize_kanji_variants_command)
+
+    name_parser = subparsers.add_parser(
+        "parse-japanese-name",
+        help="parse Japanese personal names",
+    )
+    name_parser.add_argument(
+        "text",
+        nargs="?",
+        help="name to parse; reads one name per stdin line when omitted",
+    )
+    name_parser.add_argument(
+        "--delimiter",
+        action="append",
+        default=[],
+        help="additional delimiter; can be specified more than once",
+    )
+    name_parser.add_argument(
+        "--order",
+        choices=("family-first", "given-first"),
+        default="family-first",
+        help="input name order",
+    )
+    name_output = name_parser.add_mutually_exclusive_group()
+    name_output.add_argument(
+        "--jsonl",
+        dest="output_format",
+        action="store_const",
+        const="jsonl",
+        help="print one JSON object per name (default)",
+    )
+    name_output.add_argument(
+        "--tsv",
+        dest="output_format",
+        action="store_const",
+        const="tsv",
+        help="print Excel-ready tab-delimited rows",
+    )
+    name_parser.add_argument(
+        "--header",
+        action="store_true",
+        help="include a header row with --tsv",
+    )
+    name_parser.set_defaults(func=_parse_japanese_name_command, output_format="jsonl")
 
     com_name_parser = subparsers.add_parser(
         "com-name-cleaner",
@@ -135,6 +179,27 @@ def _normalize_kanji_variants_command(args: argparse.Namespace) -> None:
         sys.stdout.write(normalize_kanji_variants(sys.stdin.read()))
     else:
         print(normalize_kanji_variants(args.text))
+
+
+def _parse_japanese_name_command(args: argparse.Namespace) -> None:
+    if args.header and args.output_format != "tsv":
+        raise SystemExit("--header requires --tsv")
+
+    if args.text is None:
+        source = sys.stdin.read()
+        names = source.splitlines() if source else [""]
+    else:
+        names = [args.text]
+
+    if args.header:
+        print("family_name\tmiddle_name\tgiven_name\tstatus\twarnings")
+    for name in names:
+        result = parse_japanese_name(
+            name,
+            delimiters=args.delimiter,
+            order=args.order,
+        )
+        print(result.to_tsv() if args.output_format == "tsv" else result.to_json())
 
 
 def _unicode_names_command(args: argparse.Namespace) -> None:

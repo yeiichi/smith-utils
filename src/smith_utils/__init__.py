@@ -4,6 +4,8 @@ from .file import FileClassification, classify_file
 from .numeric import parse_currency_value, parse_numeric_value, sample_positive_gaussian
 from .text import (
     CharCategory,
+    JapaneseName,
+    NameOrder,
     NewlineType,
     Relation,
     Result,
@@ -15,12 +17,15 @@ from .text import (
     normalize_kanji_variants,
     normalize_newlines_stream,
     normalize_text,
+    parse_japanese_name,
     random_mixed_char,
     random_string,
 )
 
 __all__ = [
     "CharCategory",
+    "JapaneseName",
+    "NameOrder",
     "NewlineType",
     "Relation",
     "Result",
@@ -38,6 +43,7 @@ __all__ = [
     "normalize_kanji_variants",
     "normalize_newlines_stream",
     "normalize_text",
+    "parse_japanese_name",
     "parse_currency_value",
     "parse_numeric_value",
     "parse_strict_date",

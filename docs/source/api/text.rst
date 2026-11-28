@@ -2,7 +2,34 @@ Text Normalization & Metrics
 ============================
 
 .. automodule:: smith_utils.text
-   :members: normalize_text, normalize_kanji_variants, random_string, random_mixed_char, StringDistance, analyze_pair, Relation, Result, UnicodeCharNameRecord, make_unicode_char_name_records, NewlineType, normalize_newlines_stream, normalize_file_to_lf
+   :members: normalize_text, normalize_kanji_variants, parse_japanese_name, JapaneseName, NameOrder, random_string, random_mixed_char, StringDistance, analyze_pair, Relation, Result, UnicodeCharNameRecord, make_unicode_char_name_records, NewlineType, normalize_newlines_stream, normalize_file_to_lf
+
+Japanese personal names
+-----------------------
+
+``parse_japanese_name()`` performs a deterministic split without consulting a
+surname dictionary. Unicode whitespace separates components by default. The
+first component is treated as the family name, the last as the given name, and
+interior components are retained as middle names.
+
+.. code-block:: python
+
+   from smith_utils import parse_japanese_name
+
+   name = parse_japanese_name("遠洋　インド マグロ子")
+   assert name.family_name == "遠洋"
+   assert name.middle_names == ("インド",)
+   assert name.given_name == "マグロ子"
+   assert name.status == "ok"
+
+Source-specific separators can be added with ``delimiters``. Use
+``order="given-first"`` when the input follows Western name order. Results
+provide ``as_dict()``, ``to_json()``, and ``to_tsv()`` serializers. The
+``warnings`` field reports empty or single-token input, excessive components,
+unexpected characters, mixed scripts, ambiguous Latin name order, long
+components, and suspicious delimiter placement.
+
+For shell use, see :ref:`parse-japanese-name-cli`.
 
 Kanji variant normalization
 ---------------------------

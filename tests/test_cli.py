@@ -1,4 +1,5 @@
 import hashlib
+import json
 import string
 from io import StringIO
 
@@ -76,6 +77,49 @@ def test_normalize_kanji_variants_command_preserves_stdin_line_endings(
     assert main(["normalize-kanji-variants"]) == 0
 
     assert capsys.readouterr().out == f"高橋\n\t髙\U000E01EF{ending}"
+
+
+def test_parse_japanese_name_command_prints_jsonl(capsys):
+    assert main(["parse-japanese-name", "遠洋　インド マグロ子"]) == 0
+
+    output = json.loads(capsys.readouterr().out)
+    assert output["family_name"] == "遠洋"
+    assert output["middle_names"] == ["インド"]
+    assert output["given_name"] == "マグロ子"
+    assert output["status"] == "ok"
+
+
+def test_parse_japanese_name_command_reads_jsonl_batch_from_stdin(
+    monkeypatch, capsys
+):
+    monkeypatch.setattr(
+        "src.smith_utils.cli.sys.stdin",
+        StringIO("山田 太郎\n鈴木 花子\n"),
+    )
+
+    assert main(["parse-japanese-name", "--jsonl"]) == 0
+
+    records = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [record["family_name"] for record in records] == ["山田", "鈴木"]
+    assert [record["given_name"] for record in records] == ["太郎", "花子"]
+
+
+def test_parse_japanese_name_command_prints_tsv_with_header(capsys):
+    assert main(
+        [
+            "parse-japanese-name",
+            "山田/海/太郎",
+            "--delimiter",
+            "/",
+            "--tsv",
+            "--header",
+        ]
+    ) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "family_name\tmiddle_name\tgiven_name\tstatus\twarnings",
+        "山田\t海\t太郎\tok\t",
+    ]
 
 
 def test_com_name_cleaner_command_prints_parts(capsys):

@@ -77,6 +77,35 @@ without adding a newline.
 
    smith normalize-kanji-variants < input.txt > output.txt
 
+.. _parse-japanese-name-cli:
+
+Japanese personal names
+-----------------------
+
+Parse one name as a JSON object. Japanese family-name-first order is the
+default, and any interior components are retained as middle names.
+
+.. code-block:: bash
+
+   smith parse-japanese-name "遠洋　インド マグロ子"
+
+Omit the argument to read one name per line and emit JSON Lines. Use ``--tsv``
+for rows that can be pasted into Excel; ``--header`` adds column names.
+
+.. code-block:: bash
+
+   smith parse-japanese-name --jsonl < names.txt
+   smith parse-japanese-name --tsv --header < names.txt
+
+Unicode whitespace is recognized automatically. Add source-specific
+separators with repeatable ``--delimiter`` options, or select Western input
+order with ``--order given-first``.
+
+.. code-block:: bash
+
+   smith parse-japanese-name "山田/海/太郎" --delimiter / --tsv
+   smith parse-japanese-name "Taro Yamada" --order given-first
+
 Unicode names
 -------------
 

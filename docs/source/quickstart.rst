@@ -104,6 +104,11 @@ Text Normalization & Metrics
 
 .. autofunction:: normalize_text
    :no-index:
+.. autofunction:: parse_japanese_name
+   :no-index:
+.. autoclass:: JapaneseName
+   :no-index:
+   :members:
 .. autofunction:: random_string
    :no-index:
 .. autofunction:: make_unicode_char_name_records
@@ -131,6 +136,17 @@ Text Normalization & Metrics
 
    # Normalize text.
    clean_text = normalize_text("  Ｓｍｉｔｈ  Ｕｔｉｌｓ  ")  # "smith utils"
+
+.. code-block:: python
+
+   from smith_utils import parse_japanese_name
+
+   # Parse family, middle, and given names and inspect warnings.
+   name = parse_japanese_name("遠洋　インド マグロ子")
+   assert name.family_name == "遠洋"
+   assert name.middle_names == ("インド",)
+   assert name.given_name == "マグロ子"
+   assert name.status == "ok"
 
 .. code-block:: python
 

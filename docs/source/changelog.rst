@@ -4,7 +4,10 @@ Changelog
 Unreleased
 ----------
 
-- No unreleased changes.
+- Add ``parse_japanese_name()`` and ``JapaneseName`` for deterministic parsing
+  of family, middle, and given names with unusual-pattern warnings.
+- Add the ``smith parse-japanese-name`` command with JSONL and Excel-ready TSV
+  output for individual names and line-based batches.
 
 v2.0.0
 ------

@@ -28,6 +28,7 @@ Clean and parse messy numeric data.
 Standardize text and compare string similarity.
 - `normalize_text`: Unicode NFKC normalization, case folding, and whitespace handling.
 - `normalize_kanji_variants`: Replace Japanese glyph variants using the bundled MJSU 1.2.0 table.
+- `parse_japanese_name`: Split Japanese personal names into family, middle, and given names with structured warnings.
 - `random_string`: Generate random ASCII, kanji, or mixed strings using secure randomness.
 - `StringDistance`: Implementation of Damerau-Levenshtein and Jaro-Winkler algorithms for fuzzy matching.
 - `analyze_pair`: Convenience function for string comparison returning a `Result`.
@@ -61,7 +62,7 @@ This also installs the `smith` and `com-name-cleaner` commands.
 ```python
 from smith_utils import ensure_date, get_text_digest, parse_numeric_value, normalize_text, random_string
 from smith_utils import make_unicode_char_name_records
-from smith_utils import classify_file, get_file_digest, normalize_file_to_lf, sample_positive_gaussian
+from smith_utils import classify_file, get_file_digest, normalize_file_to_lf, parse_japanese_name, sample_positive_gaussian
 
 # Datetime
 date = ensure_date("20231225") # datetime.date(2023, 12, 25)
@@ -73,6 +74,8 @@ samples = sample_positive_gaussian(mean=5.0, approx_upper_bound=10.0, trial_numb
 
 # Text
 clean_text = normalize_text("  Ｓｍｉｔｈ  Ｕｔｉｌｓ  ") # "smith utils"
+name = parse_japanese_name("遠洋　インド マグロ子")
+# JapaneseName(family_name='遠洋', middle_names=('インド',), given_name='マグロ子', ...)
 
 # Random strings
 token = random_string(16)
@@ -101,6 +104,9 @@ smith random-string 16
 smith digest --text "smith-utils"
 smith digest input.txt
 smith normalize-text "  Ｓｍｉｔｈ  Ｕｔｉｌｓ  "
+smith parse-japanese-name "遠洋　インド マグロ子"
+smith parse-japanese-name --tsv --header < names.txt
+smith parse-japanese-name "山田/海/太郎" --delimiter / --tsv
 smith unicode-names "Aあ"
 smith classify-file input.pdf
 smith positive-gaussian-samples 3 --mean 5 --approx-upper-bound 10
