@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "smith-utils"
-version = "2.0.0"
+version = "2.1.0"
 description = "A utility library for data cleaning and parsing."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -54,6 +54,7 @@ Homepage = "https://github.com/yeiichi/smith-utils"
 Repository = "https://github.com/yeiichi/smith-utils"
 Documentation = "https://smith-utils.readthedocs.io/"
 Changelog = "https://smith-utils.readthedocs.io/en/latest/changelog.html"
+
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/smith_utils"]
