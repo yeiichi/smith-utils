@@ -1,6 +1,13 @@
 import unicodedata
 
 
+def _normalize_nfkc_whitespace(text: str, *, remove_all_spaces: bool = False) -> str:
+    """Apply NFKC and collapse or remove Unicode whitespace."""
+    text = unicodedata.normalize("NFKC", text)
+    separator = "" if remove_all_spaces else " "
+    return separator.join(text.split())
+
+
 def normalize_text(text, ignore_case=True, remove_all_whitespace=False, nfkc=True):
     """
     Normalizes the input text by applying transformations such as Unicode normalization,

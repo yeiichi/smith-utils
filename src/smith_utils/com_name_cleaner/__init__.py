@@ -4,7 +4,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 import re
 from typing import Literal
-import unicodedata
+
+from ..text.normalization import _normalize_nfkc_whitespace
 
 __all__ = ["ParsedName", "normalize_name", "parse_name", "split_name"]
 
@@ -200,8 +201,7 @@ def parse_name(value: str, *, remove_all_spaces: bool = False) -> ParsedName:
     """
     if not isinstance(value, str):
         raise TypeError("organization name must be a str")
-    text = unicodedata.normalize("NFKC", value)
-    text = "".join(text.split()) if remove_all_spaces else " ".join(text.split())
+    text = _normalize_nfkc_whitespace(value, remove_all_spaces=remove_all_spaces)
     if not text:
         return ParsedName(value, "", "", None, None, "empty")
     matches = _edge_matches(text)
