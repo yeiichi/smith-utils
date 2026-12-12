@@ -9,8 +9,9 @@ Japanese personal names
 
 ``parse_japanese_name()`` performs a deterministic split without consulting a
 surname dictionary. Unicode whitespace separates components by default. The
-first component is treated as the family name, the last as the given name, and
-interior components are retained as middle names.
+single component is treated as the family name. For multiple components, the
+first is treated as the family name, the last as the given name, and interior
+components are retained as middle names.
 
 .. code-block:: python
 

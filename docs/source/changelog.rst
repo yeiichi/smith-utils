@@ -4,7 +4,8 @@ Changelog
 Unreleased
 ----------
 
-- No unreleased changes.
+- Fix ``parse_japanese_name()`` to treat a single-token name as a family name
+  rather than a given name.
 
 v2.1.0
 ------

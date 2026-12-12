@@ -56,13 +56,22 @@ def test_parse_japanese_name_reports_empty_input_as_error():
     }
 
 
-def test_parse_japanese_name_keeps_single_token_as_given_name():
+def test_parse_japanese_name_treats_single_token_as_family_name():
     result = parse_japanese_name("山田")
 
-    assert result.family_name is None
-    assert result.given_name == "山田"
+    assert result.family_name == "山田"
+    assert result.middle_names == ()
+    assert result.given_name is None
     assert result.status == "warning"
     assert result.warnings == ("single_token",)
+
+
+def test_parse_japanese_name_treats_single_token_as_family_name_in_given_first_order():
+    result = parse_japanese_name("山田", order="given-first")
+
+    assert result.family_name == "山田"
+    assert result.middle_names == ()
+    assert result.given_name is None
 
 
 def test_parse_japanese_name_detects_unusual_patterns():

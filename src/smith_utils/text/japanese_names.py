@@ -79,7 +79,8 @@ def parse_japanese_name(
 
     Unicode whitespace is always treated as a delimiter. Additional delimiters
     can be supplied for source-specific punctuation such as commas or slashes.
-    The first and last components are assigned according to ``order``; any
+    A single component is treated as a family name. For multiple components,
+    the first and last components are assigned according to ``order``; any
     components between them are retained as middle names.
     """
     if order not in ("family-first", "given-first"):
@@ -172,7 +173,7 @@ def _assign_name_parts(
     if not parts:
         return None, (), None
     if len(parts) == 1:
-        return None, (), parts[0]
+        return parts[0], (), None
     if order == "family-first":
         return parts[0], parts[1:-1], parts[-1]
     return parts[-1], parts[1:-1], parts[0]
