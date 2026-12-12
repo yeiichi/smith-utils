@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v2.2.0 (2026-12-12)
+
+### Bug Fixes
+
+- Treat singleton Japanese names as family names
+  ([`3cc9f7c`](https://github.com/yeiichi/smith-utils/commit/3cc9f7cff56df2d199cb97d9adf1cf108fba978d))
+
+### Features
+
+- Add person ID generator
+  ([`a538c65`](https://github.com/yeiichi/smith-utils/commit/a538c655a65f3a0d905e1de8d679d0aa6e766464))
+
+
 ## v2.1.0 (2026-11-29)
 
 ### Features
