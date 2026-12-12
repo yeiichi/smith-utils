@@ -2,6 +2,7 @@ from .crypto import get_file_digest, get_text_digest
 from .datetime import ensure_date, format_ordinal, parse_strict_date
 from .file import FileClassification, classify_file
 from .numeric import parse_currency_value, parse_numeric_value, sample_positive_gaussian
+from .person_id import PersonID, generate_person_id
 from .text import (
     CharCategory,
     JapaneseName,
@@ -47,6 +48,8 @@ __all__ = [
     "parse_currency_value",
     "parse_numeric_value",
     "parse_strict_date",
+    "PersonID",
+    "generate_person_id",
     "random_mixed_char",
     "random_string",
     "sample_positive_gaussian",

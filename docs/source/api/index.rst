@@ -12,3 +12,4 @@ This section contains the API documentation for ``smith-utils``.
    crypto
    file
    com_name_cleaner
+   person_id

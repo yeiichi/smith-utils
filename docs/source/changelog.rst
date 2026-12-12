@@ -4,6 +4,8 @@ Changelog
 Unreleased
 ----------
 
+- Add ``generate_person_id()`` and ``PersonID`` for normalized person
+  name/address pairs with stable SHA-256 identifiers.
 - Fix ``parse_japanese_name()`` to treat a single-token name as a family name
   rather than a given name.
 

@@ -29,6 +29,7 @@ Standardize text and compare string similarity.
 - `normalize_text`: Unicode NFKC normalization, case folding, and whitespace handling.
 - `normalize_kanji_variants`: Replace Japanese glyph variants using the bundled MJSU 1.2.0 table.
 - `parse_japanese_name`: Split Japanese personal names into family, middle, and given names with structured warnings.
+- `generate_person_id`: Normalize a person's name and address and generate a stable identifier with explicit name order.
 - `random_string`: Generate random ASCII, kanji, or mixed strings using secure randomness.
 - `StringDistance`: Implementation of Damerau-Levenshtein and Jaro-Winkler algorithms for fuzzy matching.
 - `analyze_pair`: Convenience function for string comparison returning a `Result`.
