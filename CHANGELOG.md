@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v2.3.0 (2026-12-12)
+
+### Features
+
+- Add Japanese prefecture extractor
+  ([`7798fc4`](https://github.com/yeiichi/smith-utils/commit/7798fc45c13de38ed3ae2a8e38689b9ede5b2b27))
+
+
 ## v2.2.0 (2026-12-12)
 
 ### Bug Fixes
