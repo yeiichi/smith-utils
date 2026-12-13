@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+v3.0.0
+------
 
 - Add UUIDv4 account IDs and keyed HMAC-SHA256 fingerprints for internal
   matching of normalized names and addresses.

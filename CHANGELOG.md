@@ -1,6 +1,20 @@
 # CHANGELOG
 
 
+## v3.0.0 (2026-12-13)
+
+### Features
+
+- Add UUIDv4 account IDs and versioned HMAC-SHA256 fingerprints for duplicate lookups.
+  ([`68ef899`](https://github.com/yeiichi/smith-utils/commit/68ef8992ba3d209a37bc8336351652219aa04472))
+
+### Breaking Changes
+
+- Remove `generate_person_id()` and `PersonID`. Use `create_user_identity()` for account IDs and
+  `compute_person_fingerprint()` for duplicate lookups.
+  [Migration guide](https://smith-utils.readthedocs.io/en/latest/api/person_id.html#migrating-legacy-person-ids)
+
+
 ## v2.3.0 (2026-12-12)
 
 ### Features
