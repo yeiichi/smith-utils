@@ -4,6 +4,16 @@ Changelog
 Unreleased
 ----------
 
+- Add UUIDv4 account IDs and keyed HMAC-SHA256 fingerprints for internal
+  matching of normalized names and addresses.
+- **Breaking change**. Remove ``generate_person_id()`` and ``PersonID``.
+  Use ``create_user_identity()`` for account IDs and
+  ``compute_person_fingerprint()`` for duplicate lookups. See
+  :doc:`api/person_id` for guidance on migrating stored IDs.
+
+v2.2.0
+------
+
 - Add ``generate_person_id()`` and ``PersonID`` for normalized person
   name/address pairs with stable SHA-256 identifiers.
 - Fix ``parse_japanese_name()`` to treat a single-token name as a family name

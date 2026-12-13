@@ -1,88 +1,125 @@
-"""Generate stable identifiers from a person's name and address."""
+"""Generate account IDs and keyed fingerprints for person matching."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import hmac
 import json
+import uuid
+from dataclasses import dataclass, replace
 
-from .crypto import get_text_digest
 from .text import NameOrder, normalize_text, parse_japanese_name
 
-__all__ = ["PersonID", "generate_person_id"]
+__all__ = [
+    "PersonFingerprint",
+    "UserAccountIdentity",
+    "compute_person_fingerprint",
+    "create_user_identity",
+]
 
 
 @dataclass(frozen=True)
-class PersonID:
-    """A normalized person name/address pair and its stable digest."""
+class PersonFingerprint:
+    """An HMAC-SHA256 digest and the version of the key used to compute it."""
 
-    family_name: str | None
-    middle_names: tuple[str, ...]
-    given_name: str | None
-    clean_name: str
-    clean_address: str
     digest: str
-
-    @property
-    def person_id(self) -> str:
-        """Return the digest as the generated person ID."""
-        return self.digest
+    key_version: str
 
 
-def generate_person_id(
+@dataclass(frozen=True)
+class UserAccountIdentity:
+    """A permanent account ID and the fingerprint of its current profile."""
+
+    user_id: str
+    fingerprint: PersonFingerprint
+
+    def with_updated_profile(
+        self,
+        name: str,
+        address: str,
+        *,
+        secret_key: bytes | bytearray,
+        key_version: str,
+        order: NameOrder = "family-first",
+    ) -> UserAccountIdentity:
+        """Return a new identity with the same account ID and a new fingerprint."""
+        fingerprint = compute_person_fingerprint(
+            name, address, secret_key=secret_key, key_version=key_version, order=order
+        )
+        return replace(self, fingerprint=fingerprint)
+
+
+def compute_person_fingerprint(
     name: str,
     address: str,
     *,
+    secret_key: bytes | bytearray,
+    key_version: str,
     order: NameOrder = "family-first",
-) -> PersonID:
-    """Generate a person ID from a name and address.
+) -> PersonFingerprint:
+    """Compute an internal fingerprint for exact matching of normalized profiles.
 
-    Name components are separated by Unicode whitespace, including Japanese
-    full-width spaces. A single name component is treated as a family name.
-    For multiple components, ``order`` determines whether the first or last
-    component is the family name. The default is ``"family-first"``; pass
-    ``order="given-first"`` for names such as ``"Donald Trump"``.
+    Use a dedicated, randomly generated 32-byte secret key and a stable,
+    non-blank key version. Compare the key version and digest together.
+    The fingerprint contains no name or address.
 
-    Both the name and address are NFKC-normalized, trimmed, and collapsed to
-    single ASCII spaces. Letter case is preserved. The digest is a versioned
-    SHA-256 hash of an unambiguous JSON representation of the clean name and
-    address.
-
-    Args:
-        name: Person name.
-        address: Person address.
-        order: Name component order, either ``"family-first"`` or
-            ``"given-first"``.
-
-    Returns:
-        A frozen :class:`PersonID` containing parsed and cleaned values.
-
-    Raises:
-        TypeError: If ``name`` or ``address`` is not a string.
-        ValueError: If ``order`` is not a supported name order.
+    Normalization preserves letter case and the order of tokens in the name.
+    Both the normalized name and address must be non-blank.
     """
+    if not isinstance(secret_key, (bytes, bytearray)):
+        raise TypeError("secret_key must be bytes or bytearray")
+    key = bytes(secret_key)
+    if len(key) != 32:
+        raise ValueError("secret_key must be exactly 32 bytes")
+    if not isinstance(key_version, str):
+        raise TypeError("key_version must be a str")
+    if not key_version.strip():
+        raise ValueError("key_version must not be blank")
+
     if not isinstance(name, str):
         raise TypeError("name must be a str")
     if not isinstance(address, str):
         raise TypeError("address must be a str")
-
-    parsed_name = parse_japanese_name(name, order=order)
+    clean_name = parse_japanese_name(name, order=order).normalized
     clean_address = normalize_text(address, ignore_case=False)
-    digest = _make_digest(parsed_name.normalized, clean_address)
-    return PersonID(
-        family_name=parsed_name.family_name,
-        middle_names=parsed_name.middle_names,
-        given_name=parsed_name.given_name,
-        clean_name=parsed_name.normalized,
-        clean_address=clean_address,
-        digest=digest,
-    )
+    if not clean_name or not clean_address:
+        raise ValueError("name and address must not be blank")
 
-
-def _make_digest(clean_name: str, clean_address: str) -> str:
     payload = json.dumps(
         {"address": clean_address, "name": clean_name},
         ensure_ascii=False,
         separators=(",", ":"),
         sort_keys=True,
     )
-    return get_text_digest("person-id:v1\0" + payload)
+    message = ("person-fp:v1\0" + payload).encode("utf-8")
+    digest = hmac.digest(key, message, "sha256").hex()
+    return PersonFingerprint(digest=digest, key_version=key_version)
+
+
+def create_user_identity(
+    name: str,
+    address: str,
+    *,
+    secret_key: bytes | bytearray,
+    key_version: str,
+    order: NameOrder = "family-first",
+    user_id: str | None = None,
+) -> UserAccountIdentity:
+    """Create a UUIDv4 account identity and compute its current fingerprint.
+
+    Pass an existing UUIDv4 in ``user_id`` to reuse it. The returned ID uses
+    the canonical hyphenated UUID format.
+    """
+    fingerprint = compute_person_fingerprint(
+        name, address, secret_key=secret_key, key_version=key_version, order=order
+    )
+    if user_id is None:
+        return UserAccountIdentity(user_id=str(uuid.uuid4()), fingerprint=fingerprint)
+    if not isinstance(user_id, str):
+        raise TypeError("user_id must be a str")
+    try:
+        existing_id = uuid.UUID(user_id)
+    except ValueError as exc:
+        raise ValueError("user_id must be a UUIDv4") from exc
+    if existing_id.version != 4:
+        raise ValueError("user_id must be a UUIDv4")
+    return UserAccountIdentity(user_id=str(existing_id), fingerprint=fingerprint)

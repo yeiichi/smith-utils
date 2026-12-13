@@ -29,7 +29,6 @@ Standardize text and compare string similarity.
 - `normalize_text`: Unicode NFKC normalization, case folding, and whitespace handling.
 - `normalize_kanji_variants`: Replace Japanese glyph variants using the bundled MJSU 1.2.0 table.
 - `parse_japanese_name`: Split Japanese personal names into family, middle, and given names with structured warnings.
-- `generate_person_id`: Normalize a person's name and address and generate a stable identifier with explicit name order.
 - `random_string`: Generate random ASCII, kanji, or mixed strings using secure randomness.
 - `StringDistance`: Implementation of Damerau-Levenshtein and Jaro-Winkler algorithms for fuzzy matching.
 - `analyze_pair`: Convenience function for string comparison returning a `Result`.
@@ -37,6 +36,10 @@ Standardize text and compare string similarity.
 - `make_unicode_char_name_records`: Extract Unicode codepoint/name metadata from text.
 - `normalize_newlines_stream`: Stream-based newline normalization to LF with newline type detection.
 - `normalize_file_to_lf`: File-based newline normalization helper.
+
+### Account Identity (`smith_utils.person_id`)
+- `create_user_identity`: Generate a permanent UUIDv4 account ID and a keyed fingerprint for the current profile.
+- `compute_person_fingerprint`: Match normalized names and addresses internally using HMAC-SHA256.
 
 ### Crypto Hash Utilities (`smith_utils.crypto`)
 Calculate SHA-256 digests for text and files.

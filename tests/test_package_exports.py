@@ -22,8 +22,10 @@ def test_exports_are_available_globally():
         "FileClassification",
         "classify_file",
         "sample_positive_gaussian",
-        "PersonID",
-        "generate_person_id",
+        "PersonFingerprint",
+        "UserAccountIdentity",
+        "compute_person_fingerprint",
+        "create_user_identity",
     }
 
     for name in expected:
